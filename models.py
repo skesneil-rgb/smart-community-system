@@ -484,3 +484,5 @@ class CommunityDatabase:
 # 預設全域資料庫實例（測試時可替換為獨立測試資料庫）
 DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "community.db")
 db = CommunityDatabase(DEFAULT_DB_PATH)
+# 確認 models.py Pydantic 驗證與 SQLite CRUD 模組完成
+# ���ӧ� (C114156213) �T�{ Pydantic ���Ҽҫ��P SQLite CRUD ����
