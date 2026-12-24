@@ -5,7 +5,7 @@ patterns.py — 設計模式實作 (State 狀態模式 + Observer 觀察者模�
 模組職責：
 1. 實作 State（狀態模式）：嚴格控管「包裹」與「訪客」的合法狀態轉換，杜絕非法操作。
 2. 實作 Observer（觀察者模式）：當社區事件發生時，自動推播至「住戶 App 推播」與「警衛室安全日誌」。
-3. 運用 lambda 運算式與高階函式 (filter / sorted / map) 進行逾期包裹篩選、排行與即時統計。
+3. 運用 lambda 運算式與高階函式 (filter / sorted) 進行逾期包裹篩選、排行與即時統計。
 """
 
 from __future__ import annotations
@@ -264,7 +264,7 @@ def build_event_bus(database: CommunityDatabase) -> CommunityEventBus:
 # 三、業務資料強化與 lambda 運算式分析函式
 # =============================================================================
 
-OVERDUE_THRESHOLD_DAYS = 3  # 超過 3 天未領取視為逾期包裹
+OVERDUE_THRESHOLD_DAYS = 3  # 滿 3 天未領取即視為逾期包裹
 
 
 def enrich_parcel(raw: Dict[str, Any]) -> Dict[str, Any]:
