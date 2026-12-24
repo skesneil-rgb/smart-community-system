@@ -112,6 +112,7 @@ python test_api.py
 | TC-09 | 刪除資料與 404 | `DELETE` 後再次 `GET` | 刪除 200、重查 404 | PASS |
 | TC-10 | 儀表板即時統計 | `GET /api/dashboard/summary` | 回傳正確統計與棟別分布 | PASS |
 
+<<<<<<< HEAD
 ---
 
 ## 七、GitHub 共同開發協作流程（加分項目指引）
@@ -134,3 +135,6 @@ git checkout -b feat/frontend-ui       # 洪銘邦
 # 3. 推送分支並於 GitHub 建立 Pull Request 合併回 main
 git push -u origin <分支名稱>
 ```
+=======
+
+>>>>>>> origin/main

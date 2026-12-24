@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智慧社區包裹與訪客通行管理系統</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --soft: #475569;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    header .sub { font-size: 13px; color: #94a3b8; }
+    .hdr-links { display: flex; gap: 10px; }
+    .hdr-links a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 12px;
+      border: 1px solid #334155;
+      border-radius: 6px;
+    }
+    .hdr-links a:hover { background: #1e293b; }
+    main { max-width: 1280px; margin: 24px auto; padding: 0 20px 60px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .kpi .label { font-size: 13px; color: var(--muted); }
+    .kpi .val { font-size: 32px; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .kpi.danger .val { color: var(--danger); }
+    .kpi.accent .val { color: var(--accent); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; }
+    .bars { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 90px 1fr 56px; gap: 12px; align-items: center; font-size: 14px; }
+    .bar-track { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 9px 18px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--soft);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    form.grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    input, select, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-outline { background: #fff; border-color: var(--line); color: var(--ink); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { font-size: 12px; color: var(--muted); font-weight: 700; background: #f8fafc; white-space: nowrap; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-arrived { background: var(--warn-soft); color: var(--warn); }
+    .b-notified { background: #eff6ff; color: #1d4ed8; }
+    .b-picked_up, .b-checked_out { background: var(--ok-soft); color: var(--ok); }
+    .b-reserved { background: #f1f5f9; color: var(--soft); }
+    .b-checked_in { background: var(--accent-soft); color: var(--accent); }
+    .overdue { color: var(--danger); font-weight: 700; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    #toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      max-width: 420px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--ok);
+      box-shadow: 0 10px 25px rgba(15,23,42,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; }
+    #toast.error { background: var(--danger); }
+    .mono { font-family: Consolas, "Cascadia Code", monospace; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>智慧社區包裹與訪客通行管理系統</h1>
+      <div class="sub">智商二乙 第四組 · FastAPI + SQLite + State &amp; Observer 設計模式</div>
+    </div>
+    <div class="hdr-links">
+      <a href="/docs" target="_blank">Swagger UI (/docs)</a>
+      <a href="/redoc" target="_blank">ReDoc (/redoc)</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis">
+      <div class="kpi accent"><div class="label">待領包裹總數</div><div class="val" id="kpiPending">-</div></div>
+      <div class="kpi danger"><div class="label">逾期警示 (≥ 3 天)</div><div class="val" id="kpiOverdue">-</div></div>
+      <div class="kpi"><div class="label">目前在場訪客數</div><div class="val" id="kpiVisitors">-</div></div>
+      <div class="kpi"><div class="label">Observer 通知紀錄數</div><div class="val" id="kpiNotifs">-</div></div>
+    </section>
+
+    <section class="card">
+      <h2>各棟別待領包裹分布（後端 lambda 即時統計）</h2>
+      <div class="bars" id="buildingBars"><div style="color:#64748b;font-size:14px;">載入中...</div></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="parcels">包裹收發管理</button>
+      <button class="tab-btn" data-tab="visitors">訪客通行管理</button>
+      <button class="tab-btn" data-tab="notifications">Observer 通知與安全日誌</button>
+    </div>
+
+    <!-- 包裹分頁 -->
+    <section class="card panel active" id="panel-parcels">
+      <h2>新增包裹入庫登記</h2>
+      <form class="grid-form" id="parcelForm">
+        <input name="recipient_name" placeholder="收件人姓名 *" required />
+        <input name="unit_number" placeholder="房號（如 A棟-5F-1）*" required />
+        <input name="courier" placeholder="物流公司（如 黑貓宅急便）*" required />
+        <input name="tracking_number" placeholder="追蹤單號（至少4碼）*" minlength="4" required />
+        <select name="parcel_type">
+          <option value="一般包裹">一般包裹</option>
+          <option value="生鮮冷藏">生鮮冷藏</option>
+          <option value="掛號信件">掛號信件</option>
+          <option value="大型物件">大型物件</option>
+        </select>
+        <input name="notes" placeholder="備註（選填）" />
+        <button class="btn btn-primary" type="submit">＋ 入庫並自動通知</button>
+      </form>
+
+      <div class="toolbar">
+        <input id="pKeyword" placeholder="搜尋房號 / 姓名 / 取件碼..." />
+        <select id="pStatus">
+          <option value="">全部狀態</option>
+          <option value="arrived">已入庫</option>
+          <option value="notified">已通知</option>
+          <option value="picked_up">已簽收領取</option>
+        </select>
+        <label style="font-size:14px;"><input type="checkbox" id="pOverdue" /> 僅顯示逾期 (≥3天)</label>
+        <button class="btn btn-outline" type="button" onclick="loadParcels()">篩選</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>取件碼</th><th>收件人</th><th>房號</th><th>物流 / 類型</th><th>單號</th><th>狀態</th><th>天數</th><th>操作（State 模式）</th>
+            </tr>
+          </thead>
+          <tbody id="parcelBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 訪客分頁 -->
+    <section class="card panel" id="panel-visitors">
+      <h2>新增訪客預約</h2>
+      <form class="grid-form" id="visitorForm">
+        <input name="visitor_name" placeholder="訪客姓名 *" required />
+        <input name="phone" placeholder="聯絡電話 *" required />
+        <input name="host_unit" placeholder="拜訪房號 *" required />
+        <input name="purpose" placeholder="來訪事由 *" value="親友拜訪" required />
+        <input name="vehicle_plate" placeholder="車牌號碼（選填）" />
+        <button class="btn btn-primary" type="submit">＋ 建立訪客預約</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>通行碼</th><th>訪客</th><th>電話</th><th>拜訪房號</th><th>事由 / 車牌</th><th>狀態</th><th>操作（State 模式）</th>
+            </tr>
+          </thead>
+          <tbody id="visitorBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 通知分頁 -->
+    <section class="card panel" id="panel-notifications">
+      <h2>Observer 觀察者自動通知與警衛室安全日誌</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>通道</th><th>事件</th><th>對象房號</th><th>內容</th><th>時間</th></tr>
+          </thead>
+          <tbody id="notifBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    const statusLabel = {
+      arrived: '已入庫',
+      notified: '已通知',
+      picked_up: '已簽收領取',
+      reserved: '已預約',
+      checked_in: '在場中',
+      checked_out: '已離場',
+    };
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = isError ? 'show error' : 'show';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ''; }, 3200);
+    }
+
+    async function apiRequest(url, options = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = typeof data.detail === 'string'
+          ? data.detail
+          : Array.isArray(data.detail)
+            ? data.detail.map(d => d.msg).join('；')
+            : `HTTP ${res.status} 請求失敗`;
+        throw new Error(detail);
+      }
+      return data;
+    }
+
+    async function loadSummary() {
+      const s = await apiRequest('/api/dashboard/summary');
+      document.getElementById('kpiPending').textContent = s.pending_parcels ?? 0;
+      document.getElementById('kpiOverdue').textContent = s.overdue_parcels ?? 0;
+      document.getElementById('kpiVisitors').textContent = s.active_visitors ?? 0;
+      const dist = s.building_distribution || [];
+      const maxVal = Math.max(1, ...dist.map(d => d.count));
+      document.getElementById('buildingBars').innerHTML = dist.length
+        ? dist.map(d => `
+            <div class="bar-row">
+              <strong>${d.building}</strong>
+              <div class="bar-track"><div class="bar-fill" style="width:${(d.count / maxVal) * 100}%"></div></div>
+              <span class="mono">${d.count} 件</span>
+            </div>`).join('')
+        : '<div style="color:#64748b;font-size:14px;">目前無待領包裹</div>';
+    }
+
+    async function loadParcels() {
+      const kw = document.getElementById('pKeyword').value.trim();
+      const st = document.getElementById('pStatus').value;
+      const ov = document.getElementById('pOverdue').checked;
+      const qs = new URLSearchParams();
+      if (kw) qs.set('keyword', kw);
+      if (st) qs.set('status', st);
+      if (ov) qs.set('only_overdue', 'true');
+      const list = await apiRequest('/api/parcels?' + qs.toString());
+      document.getElementById('parcelBody').innerHTML = list.map(p => `
+        <tr>
+          <td class="mono">${p.id}</td>
+          <td class="mono"><strong>${p.pickup_code}</strong></td>
+          <td>${p.recipient_name}</td>
+          <td>${p.unit_number}</td>
+          <td>${p.courier} · ${p.parcel_type}</td>
+          <td class="mono">${p.tracking_number}</td>
+          <td><span class="badge b-${p.status}">${statusLabel[p.status] || p.status}</span></td>
+          <td class="${p.is_overdue ? 'overdue' : ''}">${p.days_waiting ?? 0} 天${p.is_overdue ? ' ⚠逾期' : ''}</td>
+          <td class="actions">
+            <button class="btn btn-outline" onclick="parcelAction(${p.id}, 'notify')">通知住戶</button>
+            <button class="btn btn-primary" onclick="parcelAction(${p.id}, 'pickup')">簽收領取</button>
+            <button class="btn btn-danger" onclick="deleteParcel(${p.id})">刪除</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="9" style="color:#64748b;">沒有符合條件的包裹</td></tr>';
+    }
+
+    async function loadVisitors() {
+      const list = await apiRequest('/api/visitors');
+      document.getElementById('visitorBody').innerHTML = list.map(v => `
+        <tr>
+          <td class="mono">${v.id}</td>
+          <td class="mono"><strong>${v.pass_code}</strong></td>
+          <td>${v.visitor_name}</td>
+          <td class="mono">${v.phone}</td>
+          <td>${v.host_unit}</td>
+          <td>${v.purpose}${v.vehicle_plate ? ` · ${v.vehicle_plate}` : ''}</td>
+          <td><span class="badge b-${v.status}">${statusLabel[v.status] || v.status}</span></td>
+          <td class="actions">
+            <button class="btn btn-primary" onclick="visitorAction(${v.id}, 'check_in')">入場簽到</button>
+            <button class="btn btn-outline" onclick="visitorAction(${v.id}, 'check_out')">離場簽退</button>
+            <button class="btn btn-danger" onclick="deleteVisitor(${v.id})">刪除</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="8" style="color:#64748b;">目前沒有訪客紀錄</td></tr>';
+    }
+
+    async function loadNotifications() {
+      const list = await apiRequest('/api/notifications');
+      document.getElementById('kpiNotifs').textContent = list.length;
+      document.getElementById('notifBody').innerHTML = list.map(n => `
+        <tr>
+          <td class="mono">${n.id}</td>
+          <td><span class="badge b-reserved">${n.channel}</span></td>
+          <td class="mono">${n.event_type}</td>
+          <td>${n.target_unit}</td>
+          <td>${n.message}</td>
+          <td class="mono">${(n.created_at || '').replace('T', ' ').slice(0, 19)}</td>
+        </tr>`).join('') || '<tr><td colspan="6" style="color:#64748b;">尚無通知紀錄</td></tr>';
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadSummary(), loadParcels(), loadVisitors(), loadNotifications()]);
+    }
+
+    async function parcelAction(id, action) {
+      try {
+        await apiRequest(`/api/parcels/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ action, operator: '值班警衛' }),
+        });
+        showToast(action === 'notify' ? '已發送領件通知（Observer）' : '包裹已完成簽收領取');
+        await refreshAll();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function deleteParcel(id) {
+      try {
+        await apiRequest(`/api/parcels/${id}`, { method: 'DELETE' });
+        showToast(`已刪除包裹 #${id}`);
+        await refreshAll();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function visitorAction(id, action) {
+      try {
+        await apiRequest(`/api/visitors/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ action }),
+        });
+        showToast(action === 'check_in' ? '訪客已入場簽到' : '訪客已離場簽退');
+        await refreshAll();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function deleteVisitor(id) {
+      try {
+        await apiRequest(`/api/visitors/${id}`, { method: 'DELETE' });
+        showToast(`已刪除訪客 #${id}`);
+        await refreshAll();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    document.getElementById('parcelForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const payload = Object.fromEntries(fd.entries());
+      try {
+        const created = await apiRequest('/api/parcels', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        ev.target.reset();
+        showToast(`入庫成功！取件碼：${created.pickup_code}`);
+        await refreshAll();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    });
+
+    document.getElementById('visitorForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const payload = Object.fromEntries(fd.entries());
+      try {
+        const created = await apiRequest('/api/visitors', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        ev.target.reset();
+        showToast(`預約成功！通行碼：${created.pass_code}`);
+        await refreshAll();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    refreshAll().catch(e => showToast(e.message, true));
+  </script>
+</body>
+</html>
