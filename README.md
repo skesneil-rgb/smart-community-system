@@ -112,4 +112,29 @@ python test_api.py
 | TC-09 | 刪除資料與 404 | `DELETE` 後再次 `GET` | 刪除 200、重查 404 | PASS |
 | TC-10 | 儀表板即時統計 | `GET /api/dashboard/summary` | 回傳正確統計與棟別分布 | PASS |
 
+<<<<<<< HEAD
+---
 
+## 七、GitHub 共同開發協作流程（加分項目指引）
+
+```bash
+# 1. 組長初始化倉庫並推送至 GitHub
+git init
+git add .
+git commit -m "chore: 初始化智慧社區包裹與訪客管理系統專案架構"
+git branch -M main
+git remote add origin https://github.com/<你們的帳號>/smart-community-system.git
+git push -u origin main
+
+# 2. 各組員建立專屬功能分支進行開發與提交
+git checkout -b feat/database-models   # 姚承廷
+git checkout -b feat/design-patterns   # 楊耕豪
+git checkout -b feat/api-routes-tests  # 曾仕杰
+git checkout -b feat/frontend-ui       # 洪銘邦
+
+# 3. 推送分支並於 GitHub 建立 Pull Request 合併回 main
+git push -u origin <分支名稱>
+```
+=======
+
+>>>>>>> origin/main

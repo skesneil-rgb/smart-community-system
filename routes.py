@@ -1,4 +1,15 @@
 """
+<<<<<<< HEAD
+routes.py — FastAPI RESTful API 路由層 (APIRouter)
+==================================================
+負責人員：曾仕杰 (C114156230)
+模組職責：
+1. 使用 FastAPI APIRouter 定義包裹、訪客與儀表板統計的完整 CRUD Endpoint。
+2. 整合 Pydantic 請求驗證、State 狀態模式檢查與 Observer 自動通知。
+3. 透過 HTTPException 統一回傳清楚的 HTTP 狀態碼（404 查無資料、400 非法狀態轉換）。
+"""
+
+=======
 routes.py - FastAPI RESTful API 路由層 (APIRouter)
 ============================================================
 負責人員：曾仕杰 (C114156230)
@@ -11,6 +22,7 @@ routes.py - FastAPI RESTful API 路由層 (APIRouter)
 """
 
 
+>>>>>>> origin/main
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
